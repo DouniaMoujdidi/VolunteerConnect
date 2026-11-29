@@ -11,6 +11,7 @@ Plateforme qui met en relation bénévoles et associations.
 - `backend/` : API
 - `frontend/` : interface web
 - `docs/` : documentation
+- `infra/` : DevOps (Docker Compose, Jenkins, SonarQube)
 
 ## Branches
 - `main` : protégée, aucun push direct
