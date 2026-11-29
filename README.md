@@ -14,9 +14,19 @@ Plateforme qui met en relation bénévoles et associations.
 - `infra/` : DevOps (Docker Compose, Jenkins, SonarQube)
 
 ## Branches
-- `main` : protégée, aucun push direct
-- Story : `feature/US-01-creer-compte`
-- Tâche : `feature/T-08-modele-donnees`
+- `main` : version stable, protégée, aucun push direct
+- `dev` : branche d'intégration de l'équipe, protégée, merge uniquement via Pull Request
+- `feature/...` : une branche par ticket, créée depuis `dev`
+  - Story : `feature/US-01-creer-compte`
+  - Tâche : `feature/T-08-modele-donnees`
+
+## Workflow
+1. Créer une branche `feature/...` depuis `dev`
+2. Commiter puis pousser la branche
+3. Ouvrir une Pull Request vers `dev`
+4. Faire relire par 1 personne, puis merger
+5. En fin de sprint : Pull Request de `dev` vers `main`
+
 
 ## Commits
 Format : `type(ticket): message`
