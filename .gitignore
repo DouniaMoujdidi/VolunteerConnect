@@ -1,0 +1,22 @@
+# Java / Spring Boot
+target/
+build/
+*.class
+*.log
+
+# Node / React
+node_modules/
+dist/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE w système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
