@@ -27,6 +27,8 @@ Plateforme qui met en relation bénévoles et associations.
 4. Faire relire par 1 personne, puis merger
 5. En fin de sprint : Pull Request de `dev` vers `main`
 
+## Definition of Done
+La checklist de qualité commune à toutes les stories est dans [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md). Le template de PR (`.github/pull_request_template.md`) reprend ces points.
 
 ## Commits
 Format : `type(ticket): message`
