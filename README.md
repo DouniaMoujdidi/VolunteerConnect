@@ -73,6 +73,29 @@ VolunteerConnect/
 └── README.md
 ```
 
+
+## Architecture du backend
+
+Le backend Spring Boot adopte une architecture monolithique
+modulaire, organisée par domaines fonctionnels :
+
+- `auth/` : authentification
+- `user/` : utilisateurs
+- `association/` : associations
+- `mission/` : missions
+- `participation/` : participations
+- `notification/` : notifications
+- `admin/` : administration
+- `config/` : configuration technique
+- `common/` : composants partagés
+
+Chaque module est structuré selon ses besoins en :
+`controller/`, `service/`, `repository/`, `dto/`,
+`entity/` et `mapper/`.
+
+Les fonctionnalités métier seront développées progressivement
+dans les tickets Jira correspondants.
+
 ## Gestion de versions
 
 Le projet adopte une stratégie Git basée sur trois types de branches :
