@@ -1,59 +1,76 @@
+
 # T08 - Modèle de données
 
 ## Diagramme de classes
 
 ```mermaid
 classDiagram
-  class Utilisateur {
-    Long id
-    String nom
-    String email
-    String motDePasse
-    Role role
-    String telephone
-    String ville
-    boolean actif
-  }
-  class Association {
-    Long id
-    String nom
-    String description
-    StatutAssociation statut
-  }
-  class Mission {
-    Long id
-    String titre
-    String description
-    LocalDateTime date
-    String lieu
-    String ville
-    int duree
-    int capacite
-    StatutMission statut
-  }
-  class Inscription {
-    Long id
-    LocalDateTime dateInscription
-    StatutInscription statut
-  }
-  class Categorie {
-    Long id
-    String nom
-  }
-  class Signalement {
-    Long id
-    String motif
-    LocalDateTime date
-    StatutSignalement statut
-  }
+direction TB
 
-  Utilisateur "1" -- "0..1" Association : gère
-  Association "1" -- "0..*" Mission : publie
-  Categorie "1" -- "0..*" Mission : classe
-  Utilisateur "1" -- "0..*" Inscription : effectue
-  Mission "1" -- "0..*" Inscription : reçoit
-  Utilisateur "1" -- "0..*" Signalement : crée
-  Mission "1" -- "0..*" Signalement : concerne
+class Utilisateur {
+    +Long id
+    +String nom
+    +String email
+    +String motDePasse
+    +Role role
+    +String telephone
+    +String ville
+    +boolean actif
+}
+
+class Association {
+    +Long id
+    +String nom
+    +String description
+    +StatutAssociation statut
+}
+
+class Categorie {
+    +Long id
+    +String nom
+}
+
+class Mission {
+    +Long id
+    +String titre
+    +String description
+    +LocalDateTime date
+    +String lieu
+    +String ville
+    +int duree
+    +int capacite
+    +StatutMission statut
+}
+
+class Inscription {
+    +Long id
+    +LocalDateTime dateInscription
+    +StatutInscription statut
+}
+
+class Signalement {
+    +Long id
+    +String motif
+    +LocalDateTime date
+    +StatutSignalement statut
+}
+
+class Notification {
+    +Long id
+    +String titre
+    +String message
+    +LocalDateTime dateEnvoi
+    +boolean lue
+}
+
+Utilisateur "1" -- "0..1" Association : gère
+Association "1" -- "0..*" Mission : publie
+Categorie "1" -- "0..*" Mission : classe
+Utilisateur "1" -- "0..*" Inscription : effectue
+Mission "1" -- "0..*" Inscription : reçoit
+Utilisateur "1" -- "0..*" Signalement : crée
+Mission "1" -- "0..*" Signalement : concerne
+Utilisateur "1" -- "0..*" Notification : reçoit
 ```
 
 ## Valeurs possibles
