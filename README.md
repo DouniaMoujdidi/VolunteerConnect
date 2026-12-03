@@ -1,5 +1,4 @@
 # VolunteerConnect
-
 **VolunteerConnect** est une plateforme web collaborative qui met en relation les bénévoles et les associations afin de faciliter la découverte, l'organisation et la gestion des missions de bénévolat.
 
 Le projet est développé par une équipe de cinq personnes selon une approche **Agile Scrum**, avec un suivi des activités dans Jira et une gestion collaborative du code source sur GitHub.
@@ -264,3 +263,84 @@ L'objectif est de maintenir une branche `dev` intégrable et une branche `main` 
 **VolunteerConnect — Projet collaboratif de génie logiciel**
 
 *Agile Scrum · Jira · GitHub · Spring Boot · React · PostgreSQL · Docker · Jenkins*
+
+
+## PostgreSQL avec Docker Compose
+
+PostgreSQL est utilisé comme base de données du projet. Docker Compose permet à chaque membre de l'équipe de disposer du même environnement de développement.
+
+### Prérequis
+
+- Docker Desktop installé et démarré.
+- Docker Compose disponible.
+
+### Configuration
+
+Créer un fichier `.env` dans le dossier `infra/` contenant les variables suivantes :
+
+```env
+DB_NAME=volunteerconnect
+DB_USER=volunteer_user
+DB_PASSWORD=change_me_local
+```
+
+Adapter les valeurs selon la configuration de l'équipe.
+
+**Important :** le fichier `.env` ne doit pas être poussé sur GitHub. Ajouter `infra/.env` au fichier `.gitignore`. Versionner uniquement `infra/.env.example`, sans véritables secrets.
+
+### Démarrer PostgreSQL
+
+Depuis le dossier `infra/` :
+
+```bash
+docker compose up -d
+```
+
+Ou depuis la racine du projet :
+
+```bash
+docker compose --env-file infra/.env -f infra/compose.yaml up -d
+```
+
+### Vérifier le démarrage
+
+```bash
+docker compose ps
+```
+
+Consulter les logs :
+
+```bash
+docker compose logs postgres
+```
+
+### Connexion à la base de données
+
+Paramètres de connexion dans DBeaver ou IntelliJ :
+
+| Paramètre | Valeur                  |
+| --------- | ----------------------- |
+| Host      | `localhost`             |
+| Port      | `5432`                  |
+| Database  | Valeur de `DB_NAME`     |
+| Username  | Valeur de `DB_USER`     |
+| Password  | Valeur de `DB_PASSWORD` |
+
+Tester la connexion depuis le client PostgreSQL choisi.
+
+### Arrêter PostgreSQL
+
+Pour arrêter le conteneur en conservant les données :
+
+```bash
+docker compose down
+```
+
+Pour supprimer également le volume et les données :
+
+```bash
+docker compose down -v
+```
+
+**Attention :** `down -v` supprime définitivement les données stockées dans le volume Docker.
+
