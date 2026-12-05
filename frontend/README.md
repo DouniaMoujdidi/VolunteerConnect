@@ -1,32 +1,63 @@
-# React + TypeScript + Vite
+# VolunteerConnect — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Squelette de l'interface web de VolunteerConnect : **React + TypeScript + Vite** avec **Tailwind CSS**.
 
-Currently, two official plugins are available:
+## Démarrage
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Copier `.env.example` vers `.env` puis ajuster les variables.
+
+## Scripts
+
+- `npm run dev` : serveur de développement Vite
+- `npm run build` : vérification TypeScript + build de production
+- `npm run typecheck` : vérification TypeScript seule
+- `npm run lint` : analyse statique avec Oxlint
+- `npm run lint:fix` : lint avec correction automatique
+- `npm run test` : tests unitaires et d'intégration (Vitest)
+- `npm run test:watch` : tests en mode watch
+- `npm run test:coverage` : tests avec rapport de couverture
+- `npm run preview` : prévisualisation du build
+
+## Structure
+
+```text
+src/
+├── assets/       # images, icônes, polices
+├── components/   # composants réutilisables
+│   ├── error/    # gestion des erreurs (ErrorBoundary, RouteError...)
+│   └── ui/       # primitives d'interface (Button, Card, Input...)
+├── config/       # configuration applicative (env, etc.)
+├── constants/    # valeurs constantes (routes, rôles, app)
+├── hooks/        # hooks React réutilisables
+├── pages/        # pages associées aux routes
+│   ├── admin/        # espace administrateur
+│   ├── association/  # espace association
+│   ├── benevole/     # espace bénévole
+│   └── public/       # pages publiques (accueil, connexion, inscription...)
+├── router/       # définition des routes
+├── services/     # appels API et logique métier distante
+├── styles/       # styles globaux
+├── test/         # configuration et tests
+│   ├── integration/
+│   ├── unit/
+│   └── setup.ts
+├── types/        # types et interfaces TypeScript
+└── utils/        # fonctions utilitaires pures
+```
+
+Les dossiers vides sont conservés via `.gitkeep`.
+
+## Conventions
+
+- La logique métier et les appels réseau vivent dans `services/`, jamais dans les composants.
+- Les types partagés sont centralisés dans `types/` et exportés via `types/index.ts`.
+- Les valeurs réutilisables (routes, rôles, libellés) vont dans `constants/`.
+- Les composants d'interface génériques restent dans `components/ui/`.
+- Chaque page est un point d'entrée fin : elle compose des composants et consomme des hooks/services.
+- Les imports utilisent l'alias `@/` vers `src/` (ex. `import { router } from '@/router'`).
+- Les tests unitaires ciblent les fonctions/services isolés ; les tests d'intégration vérifient l'assemblage (App, router, providers).
