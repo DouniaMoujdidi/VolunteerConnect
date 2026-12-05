@@ -11,32 +11,39 @@ pipeline {
         stage('Build Backend') {
             steps {
                 dir('backend') {
-                    // Sur Linux/Mac (agent Docker/Linux) :
                     sh 'chmod +x mvnw && ./mvnw clean compile'
-                    // Sur un agent Windows, remplacez par : bat 'mvnw.cmd clean compile'
                 }
             }
         }
 
-        stage('Run Tests') {
+        stage('Test Backend') {
             steps {
                 dir('backend') {
                     sh './mvnw test'
-                    // Sur Windows : bat 'mvnw.cmd test'
                 }
             }
             post {
                 always {
-                    junit 'backend/target/surefire-reports/*.xml'
+                    junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
                 }
             }
         }
 
-        stage('Package JAR') {
+        stage('Package Backend') {
             steps {
                 dir('backend') {
                     sh './mvnw package -DskipTests'
-                    // Sur Windows : bat 'mvnw.cmd package -DskipTests'
+                }
+            }
+        }
+
+        stage('Build & Test Frontend') {
+            when {
+                expression { fileExists('frontend/package.json') }
+            }
+            steps {
+                dir('frontend') {
+                    sh 'npm ci && npm test -- --watchAll=false && npm run build'
                 }
             }
         }
