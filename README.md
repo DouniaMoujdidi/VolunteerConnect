@@ -28,7 +28,7 @@ Plateforme qui met en relation bénévoles et associations.
 5. En fin de sprint : Pull Request de `dev` vers `main`
 
 ## Definition of Done
-La checklist de qualité commune à toutes les stories est dans [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md). Le template de PR (`.github/pull_request_template.md`) reprend ces points.
+La checklist de qualité commune aux éléments du backlog est dans [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md), qu'il s'agisse de User Stories ou de tâches techniques. Les templates de PR reprennent ces points.
 
 ## Commits
 Format : `type(ticket): message`
@@ -38,3 +38,7 @@ Exemple : `feat(US-01): ajouter le formulaire d'inscription`
 ## Pull Requests
 - 1 approbation obligatoire avant le merge
 - Une PR = un ticket
+- Deux templates sont disponibles dans `.github/PULL_REQUEST_TEMPLATE/` :
+  - `feature_pr.md` : PR `feature/...` → `dev` (ticket Jira, tests, revue de code)
+  - `release_pr.md` : PR `dev` → `main` (validation globale : tests backend/frontend, Jenkins, Quality Gate SonarQube, bugs bloquants, préparation de la livraison)
+- GitHub ne sélectionne pas automatiquement le template selon la branche cible : choisir le template approprié à la création de chaque PR.
