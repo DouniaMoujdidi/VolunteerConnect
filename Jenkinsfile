@@ -1,6 +1,13 @@
 pipeline {
     agent any
 
+    environment {
+        POSTGRES_HOST     = 'postgres'
+        POSTGRES_DB       = 'volunteerconnect_db'
+        POSTGRES_USER     = 'volunteer_user'
+        POSTGRES_PASSWORD = 'postgres123'
+    }
+
     stages {
         stage('Checkout') {
             steps {
