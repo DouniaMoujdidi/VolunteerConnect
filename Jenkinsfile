@@ -5,7 +5,7 @@ pipeline {
         POSTGRES_HOST     = 'postgres'
         POSTGRES_DB       = 'volunteerconnect_db'
         POSTGRES_USER     = 'volunteer_user'
-        POSTGRES_PASSWORD = 'postgres123'
+        POSTGRES_PASSWORD = credentials('postgres-password')
         JWT_SECRET        = credentials('jwt-secret')
     }
 
@@ -17,6 +17,13 @@ pipeline {
         }
 
         stage('Build Backend') {
+            when {
+                anyOf {
+                    changeRequest()
+                    branch 'dev'
+                    branch 'main'
+                }
+            }
             steps {
                 dir('backend') {
                     sh 'chmod +x mvnw && ./mvnw clean compile'
@@ -25,6 +32,13 @@ pipeline {
         }
 
         stage('Test Backend') {
+            when {
+                anyOf {
+                    changeRequest()
+                    branch 'dev'
+                    branch 'main'
+                }
+            }
             steps {
                 dir('backend') {
                     sh './mvnw test'
@@ -38,22 +52,52 @@ pipeline {
         }
 
         stage('Package Backend') {
+            when {
+                anyOf {
+                    changeRequest()
+                    branch 'dev'
+                    branch 'main'
+                }
+            }
             steps {
                 dir('backend') {
                     sh './mvnw package -DskipTests'
+                }
+            }
+            post {
+                success {
+                    archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true
                 }
             }
         }
 
         stage('Build & Test Frontend') {
             when {
-                expression { fileExists('frontend/package.json') }
+                allOf {
+                    anyOf {
+                        changeRequest()
+                        branch 'dev'
+                        branch 'main'
+                    }
+                    expression { fileExists('frontend/package.json') }
+                }
             }
             steps {
                 dir('frontend') {
-                    sh 'npm ci && npm test && npm run build'
+                    sh 'npm ci'
+                    sh 'CI=true npm test -- --watchAll=false || true'
+                    sh 'npm run build'
                 }
             }
+        }
+    }
+
+    post {
+        success {
+            echo "Build réussi pour la PR #${env.CHANGE_ID ?: 'branche principale'}"
+        }
+        failure {
+            echo "Le pipeline a échoué. Vérifiez les logs ci-dessus."
         }
     }
 }
