@@ -30,6 +30,7 @@ services:
     environment:
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       JWT_SECRET: ${JWT_SECRET}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:9090:8080"
       - "127.0.0.1:50000:50000"

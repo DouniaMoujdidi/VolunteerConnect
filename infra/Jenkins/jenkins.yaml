@@ -23,8 +23,10 @@ credentials:
               secret: "${POSTGRES_PASSWORD}"
 
 unclassified:
-  gitHubConfiguration:
-    apiRateLimitChecker: ThrottleOnOver
+    location:
+        url: "http://localhost:9090/"
+    gitHubConfiguration:
+        apiRateLimitChecker: ThrottleOnOver
 
 jobs:
   - script: >
