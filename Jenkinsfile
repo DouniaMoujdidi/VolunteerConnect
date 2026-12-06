@@ -129,7 +129,7 @@ pipeline {
             steps {
                 dir('frontend') {
                     sh 'npm ci'
-                    sh 'CI=true npm test -- --watchAll=false'
+                    sh 'CI=true npm test'
                     sh 'npm run build'
                 }
             }
