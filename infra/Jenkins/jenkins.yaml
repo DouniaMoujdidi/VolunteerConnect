@@ -16,6 +16,11 @@ credentials:
               id: "jwt-secret"
               description: "JWT secret used by CI tests"
               secret: "${JWT_SECRET}"
+          - string:
+              scope: GLOBAL
+              id: "postgres-password"
+              description: "Postgres password used by CI tests"
+              secret: "${POSTGRES_PASSWORD}"
 
 unclassified:
   gitHubConfiguration:
@@ -30,6 +35,15 @@ jobs:
             scanCredentialsId('github-token')
             repoOwner('DouniaMoujdidi')
             repository('VolunteerConnect')
+            buildOriginBranch(true)
+            buildOriginBranchWithPR(false)
+            buildOriginPRMerge(true)
+            buildForkPRMerge(false)
+          }
+        }
+        triggers {
+          periodicFolderTrigger {
+            interval('1m')
           }
         }
         orphanedItemStrategy {
