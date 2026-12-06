@@ -1,26 +1,31 @@
 jenkins:
-  systemMessage: "VolunteerConnect CI - Configuration automatique"
-  authorizationStrategy: unsecured
+    systemMessage: "VolunteerConnect CI - Configuration automatique"
+    authorizationStrategy: unsecured
 
 credentials:
-  system:
-    domainCredentials:
-      - credentials:
-          - usernamePassword:
-              scope: GLOBAL
-              id: "github-token"
-              username: "DouniaMoujdidi"
-              password: "${GITHUB_TOKEN}"
-          - string:
-              scope: GLOBAL
-              id: "jwt-secret"
-              description: "JWT secret used by CI tests"
-              secret: "${JWT_SECRET}"
-          - string:
-              scope: GLOBAL
-              id: "postgres-password"
-              description: "Postgres password used by CI tests"
-              secret: "${POSTGRES_PASSWORD}"
+    system:
+        domainCredentials:
+            - credentials:
+                  - usernamePassword:
+                        scope: GLOBAL
+                        id: "github-token"
+                        username: "DouniaMoujdidi"
+                        password: "${GITHUB_TOKEN}"
+                  - string:
+                        scope: GLOBAL
+                        id: "jwt-secret"
+                        description: "JWT secret used by CI tests"
+                        secret: "${JWT_SECRET}"
+                  - string:
+                        scope: GLOBAL
+                        id: "postgres-password"
+                        description: "Postgres password used by CI tests"
+                        secret: "${POSTGRES_PASSWORD}"
+                  - string:
+                        scope: GLOBAL
+                        id: "sonar-token"
+                        description: "SonarQube analysis token (genere automatiquement par sonar-init)"
+                        secret: "${sonar_token}"
 
 unclassified:
     location:
@@ -29,28 +34,28 @@ unclassified:
         apiRateLimitChecker: ThrottleOnOver
 
 jobs:
-  - script: >
-      multibranchPipelineJob('VolunteerConnect-CI') {
-        branchSources {
-          github {
-            id('volunteerconnect-github')
-            scanCredentialsId('github-token')
-            repoOwner('DouniaMoujdidi')
-            repository('VolunteerConnect')
-            buildOriginBranch(true)
-            buildOriginBranchWithPR(false)
-            buildOriginPRMerge(true)
-            buildForkPRMerge(false)
+    - script: >
+          multibranchPipelineJob('VolunteerConnect-CI') {
+            branchSources {
+              github {
+                id('volunteerconnect-github')
+                scanCredentialsId('github-token')
+                repoOwner('DouniaMoujdidi')
+                repository('VolunteerConnect')
+                buildOriginBranch(true)
+                buildOriginBranchWithPR(false)
+                buildOriginPRMerge(true)
+                buildForkPRMerge(false)
+              }
+            }
+            triggers {
+              periodicFolderTrigger {
+                interval('1m')
+              }
+            }
+            orphanedItemStrategy {
+              discardOldItems {
+                numToKeep(10)
+              }
+            }
           }
-        }
-        triggers {
-          periodicFolderTrigger {
-            interval('1m')
-          }
-        }
-        orphanedItemStrategy {
-          discardOldItems {
-            numToKeep(10)
-          }
-        }
-      }
