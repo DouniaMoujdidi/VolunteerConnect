@@ -3,3 +3,6 @@ job-dsl
 workflow-aggregator
 github-branch-source
 junit
+
+pipeline-graph-view
+pipeline-stage-view
