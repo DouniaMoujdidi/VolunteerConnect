@@ -1,28 +1,40 @@
 jenkins:
-    systemMessage: "VolunteerConnect CI - Configuration automatique"
-    securityRealm:
-        local:
-            allowsSignup: false
-            users:
-                - id: "admin"
-                  password: "${JENKINS_ADMIN_PASSWORD:-admin123}"
-    authorizationStrategy:
-        loggedInUsersCanDoAnything:
-            allowAnonymousRead: false
+  systemMessage: "VolunteerConnect CI - Configuration automatique"
+  authorizationStrategy: unsecured
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: "github-token"
+              username: "DouniaMoujdidi"
+              password: "${GITHUB_TOKEN}"
+          - string:
+              scope: GLOBAL
+              id: "jwt-secret"
+              description: "JWT secret used by CI tests"
+              secret: "${JWT_SECRET}"
+
+unclassified:
+  gitHubConfiguration:
+    apiRateLimitChecker: ThrottleOnOver
 
 jobs:
-    - script: >
-          multibranchPipelineJob('VolunteerConnect-CI') {
-            branchSources {
-              github {
-                id('volunteerconnect-github')
-                repoOwner('DouniaMoujdidi')
-                repository('VolunteerConnect')
-              }
-            }
-            orphanedItemStrategy {
-              discardOldItems {
-                numToKeep(10)
-              }
-            }
+  - script: >
+      multibranchPipelineJob('VolunteerConnect-CI') {
+        branchSources {
+          github {
+            id('volunteerconnect-github')
+            scanCredentialsId('github-token')
+            repoOwner('DouniaMoujdidi')
+            repository('VolunteerConnect')
           }
+        }
+        orphanedItemStrategy {
+          discardOldItems {
+            numToKeep(10)
+          }
+        }
+      }

@@ -6,7 +6,7 @@ pipeline {
         POSTGRES_DB       = 'volunteerconnect_db'
         POSTGRES_USER     = 'volunteer_user'
         POSTGRES_PASSWORD = 'postgres123'
-        JWT_SECRET        = 'ci-only-jwt-secret-Kq7vXz2mPw9LdR4tYb8NcHf3JsA6UeG1'
+        JWT_SECRET        = credentials('jwt-secret')
     }
 
     stages {
@@ -51,7 +51,7 @@ pipeline {
             }
             steps {
                 dir('frontend') {
-                    sh 'npm ci && npm test -- --watchAll=false && npm run build'
+                    sh 'npm ci && npm test && npm run build'
                 }
             }
         }

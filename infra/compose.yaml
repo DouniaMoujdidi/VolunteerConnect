@@ -27,9 +27,12 @@ services:
       dockerfile: Dockerfile
     container_name: volunteerconnect-jenkins
     restart: unless-stopped
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
-      - "8080:8080"
-      - "50000:50000"
+      - "127.0.0.1:9090:8080"
+      - "127.0.0.1:50000:50000"
     volumes:
       - jenkins_home:/var/jenkins_home
 
