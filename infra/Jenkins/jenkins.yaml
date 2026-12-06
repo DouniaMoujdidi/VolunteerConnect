@@ -1,14 +1,37 @@
 jenkins:
     systemMessage: "VolunteerConnect CI - Configuration automatique"
-    securityRealm:
-        local:
-            allowsSignup: false
-            users:
-                - id: "admin"
-                  password: "${JENKINS_ADMIN_PASSWORD:-admin123}"
-    authorizationStrategy:
-        loggedInUsersCanDoAnything:
-            allowAnonymousRead: false
+    authorizationStrategy: unsecured
+
+credentials:
+    system:
+        domainCredentials:
+            - credentials:
+                  - usernamePassword:
+                        scope: GLOBAL
+                        id: "github-token"
+                        username: "DouniaMoujdidi"
+                        password: "${GITHUB_TOKEN}"
+                  - string:
+                        scope: GLOBAL
+                        id: "jwt-secret"
+                        description: "JWT secret used by CI tests"
+                        secret: "${JWT_SECRET}"
+                  - string:
+                        scope: GLOBAL
+                        id: "postgres-password"
+                        description: "Postgres password used by CI tests"
+                        secret: "${POSTGRES_PASSWORD}"
+                  - string:
+                        scope: GLOBAL
+                        id: "sonar-token"
+                        description: "SonarQube analysis token (genere automatiquement par sonar-init)"
+                        secret: "${sonar_token}"
+
+unclassified:
+    location:
+        url: "http://localhost:9090/"
+    gitHubConfiguration:
+        apiRateLimitChecker: ThrottleOnOver
 
 jobs:
     - script: >
@@ -16,8 +39,18 @@ jobs:
             branchSources {
               github {
                 id('volunteerconnect-github')
+                scanCredentialsId('github-token')
                 repoOwner('DouniaMoujdidi')
                 repository('VolunteerConnect')
+                buildOriginBranch(true)
+                buildOriginBranchWithPR(false)
+                buildOriginPRMerge(true)
+                buildForkPRMerge(false)
+              }
+            }
+            triggers {
+              periodicFolderTrigger {
+                interval('1m')
               }
             }
             orphanedItemStrategy {
