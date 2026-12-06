@@ -6,6 +6,7 @@ pipeline {
         POSTGRES_DB       = 'volunteerconnect_db'
         POSTGRES_USER     = 'volunteer_user'
         POSTGRES_PASSWORD = 'postgres123'
+        JWT_SECRET        = 'ci-only-jwt-secret-Kq7vXz2mPw9LdR4tYb8NcHf3JsA6UeG1'
     }
 
     stages {
