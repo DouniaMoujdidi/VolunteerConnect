@@ -1,8 +1,8 @@
-# VolunteerConnect — Frontend
+# VolunteerConnect - Frontend
 
 Squelette de l'interface web de VolunteerConnect : **React + TypeScript + Vite** avec **Tailwind CSS**.
 
-## Démarrage
+## Démarrage (développement)
 
 ```bash
 npm install
@@ -10,6 +10,24 @@ npm run dev
 ```
 
 Copier `.env.example` vers `.env` puis ajuster les variables.
+
+## Docker (build de production)
+
+Le frontend est servi en production par Nginx (fichiers statiques `dist/`, routage SPA). Le proxy `/api` est relayé vers le backend (`backend:8080`) sur le réseau Docker.
+
+```bash
+# depuis la racine du repo
+docker build -t volunteerconnect-frontend ./frontend
+docker run --rm -p 8085:80 volunteerconnect-frontend
+# http://localhost:8085
+```
+
+Avec Docker Compose (depuis `infra/`, après création de `.env`) :
+
+```bash
+docker compose up -d --build
+# http://localhost:8085
+```
 
 ## Scripts
 
