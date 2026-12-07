@@ -43,7 +43,7 @@ pipeline {
             }
             steps {
                 dir('backend') {
-                    sh './mvnw test'
+                    sh './mvnw test jacoco:report'
                 }
             }
             post {
@@ -129,7 +129,7 @@ pipeline {
             steps {
                 dir('frontend') {
                     sh 'npm ci'
-                    sh 'CI=true npm test -- --watchAll=false || true'
+                    sh 'CI=true npm test'
                     sh 'npm run build'
                 }
             }
