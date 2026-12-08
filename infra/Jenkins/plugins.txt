@@ -1,0 +1,9 @@
+configuration-as-code
+job-dsl
+workflow-aggregator
+github
+github-branch-source
+junit
+coverage
+pipeline-graph-view
+pipeline-stage-view
