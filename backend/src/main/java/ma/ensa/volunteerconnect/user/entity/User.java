@@ -1,4 +1,3 @@
-
 package ma.ensa.volunteerconnect.user.entity;
 
 import jakarta.persistence.*;
@@ -25,6 +24,15 @@ public class User {
     @Column(nullable = false, length = 30)
     private Role role;
 
+    @Column(length = 30)
+    private String telephone;
+
+    @Column(length = 120)
+    private String fonction;
+
+    @Column(name = "conditions_acceptees_le")
+    private OffsetDateTime conditionsAccepteesLe;
+
     @Column(nullable = false)
     private Boolean actif = true;
 
@@ -34,12 +42,25 @@ public class User {
     protected User() {
     }
 
-    public User(String nom, String email,
-                String motDePasseHash, Role role) {
+    public User(String nom, String email, String motDePasseHash, Role role) {
+        this(nom, email, motDePasseHash, role, null, null, null);
+    }
+
+    public User(String nom, String email, String motDePasseHash, Role role,
+                String telephone, String fonction) {
+        this(nom, email, motDePasseHash, role, telephone, fonction, null);
+    }
+
+    public User(String nom, String email, String motDePasseHash, Role role,
+                String telephone, String fonction,
+                OffsetDateTime conditionsAccepteesLe) {
         this.nom = nom;
         this.email = email;
         this.motDePasseHash = motDePasseHash;
         this.role = role;
+        this.telephone = telephone;
+        this.fonction = fonction;
+        this.conditionsAccepteesLe = conditionsAccepteesLe;
         this.actif = true;
         this.dateCreation = OffsetDateTime.now();
     }
@@ -62,6 +83,18 @@ public class User {
 
     public Role getRole() {
         return role;
+    }
+
+    public String getTelephone() {
+        return telephone;
+    }
+
+    public String getFonction() {
+        return fonction;
+    }
+
+    public OffsetDateTime getConditionsAccepteesLe() {
+        return conditionsAccepteesLe;
     }
 
     public Boolean getActif() {

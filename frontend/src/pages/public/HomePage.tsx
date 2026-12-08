@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 const spaces = [
   {
     name: 'Bénévole',
@@ -31,6 +33,15 @@ export function HomePage() {
         </p>
       </div>
 
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link to="/register" className="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-md shadow-blue-200 hover:bg-blue-700">
+          Créer un compte
+        </Link>
+        <Link to="/login" className="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50">
+          Se connecter
+        </Link>
+      </div>
+
       <div className="grid w-full max-w-4xl gap-4 sm:grid-cols-3">
         {spaces.map((space) => (
           <article
@@ -42,10 +53,6 @@ export function HomePage() {
           </article>
         ))}
       </div>
-
-      <p className="text-sm text-slate-500">
-        Squelette frontend — les écrans seront ajoutés dans les prochains tickets.
-      </p>
     </main>
   )
 }
