@@ -1,37 +1,39 @@
 # Definition of Done (DoD)
 
-> Source de vérité du projet. Un élément du backlog (User Story ou tâche technique) ne passe en **Terminé** que si **tous** les points ci-dessous sont validés.
-> Les *critères d'acceptation* sont propres à chaque élément ; la DoD est le niveau de qualité commun aux éléments du backlog.
+<!-- La DoD définit le niveau de qualité commun à tout le travail livré (User Story ou tâche technique). -->
+<!-- À quoi ça sert : éviter les "presque fini", aligner l'équipe sur le même niveau de qualité, et décider objectivement quand un ticket peut passer en "Terminé". -->
+<!-- Quand ça s'applique : à chaque ticket/PR, avant le merge et avant de passer le ticket en "Terminé". On vérifie les points pertinents selon le périmètre (frontend, backend, infra/Docker). -->
 
-## Développement
-- [ ] Le code respecte les conventions du projet (structure, nommage, TypeScript strict).
-- [ ] Aucun secret ni fichier `.env` committé (seul `.env.example` est mis à jour).
-- [ ] Aucun `console.log`, code de debug, code mort ou commentaire inutile.
-- [ ] Les dépendances ajoutées sont justifiées et à jour.
+> Source de vérité du projet. Un élément du backlog ne passe en **Terminé** que si tous les points applicables ci-dessous sont validés.
+> Les *critères d'acceptation* sont propres à chaque élément ; la DoD, elle, est le standard de qualité commun.
 
-## Qualité & tests
-- [ ] Le build passe selon le composant concerné : `mvn verify` côté backend (Java/Spring Boot), `npm run build` côté frontend (React/TypeScript).
-- [ ] Le lint passe côté frontend concerné (`npm run lint`).
-- [ ] Les tests unitaires/intégration sont ajoutés ou mis à jour et passent.
-- [ ] La CI est verte.
-- [ ] Jenkins est vert (dès sa mise en service).
-- [ ] Le Quality Gate SonarQube est passé (dès la mise en service de SonarQube) : aucun bug bloquant/critique ni nouvelle dette non justifiée.
+## 1. Code & conventions
+<!-- Garantit un code lisible, maintenable et sûr. -->
+- [ ] Le code respecte les conventions du projet (structure, nommage, TypeScript strict côté frontend / conventions Spring Boot côté backend).
+- [ ] Aucun secret ni fichier `.env` committé (seuls les fichiers `.env.example` sont versionnés).
+- [ ] Aucun code de debug, code mort ou dépendance inutile.
 
-## Revue
-- [ ] La Pull Request est approuvée par au moins 1 personne.
+## 2. Qualité & vérifications
+<!-- Prouve que le changement fonctionne et ne casse pas l'existant. Cocher uniquement ce qui concerne le périmètre touché. -->
+- [ ] **Backend (Spring Boot)** : `mvn verify` passe (build + tests unitaires/intégration).
+- [ ] **Frontend (React/Vite)** : `npm run lint`, `npm run build` et les tests (`npm run test`) passent.
+- [ ] **Infra/Docker** (si touché) : l'image se build (`docker build`), la config est valide (`docker compose config`), et le service démarre (`docker compose up` / conteneur sain).
+- [ ] La CI est verte sur la PR (et Jenkins/SonarQube Quality Gate lorsque mis en service).
+
+## 3. Revue
+<!-- Assure un second regard humain avant intégration. -->
+- [ ] La Pull Request est approuvée par au moins 1 membre de l'équipe.
 - [ ] Tous les commentaires de revue sont résolus.
 - [ ] Aucune régression fonctionnelle constatée.
 
-## Fonctionnel
-- [ ] Tous les critères d'acceptation de l'élément du backlog sont remplis et vérifiés.
-- [ ] Le comportement est validé sur l'environnement de développement.
-- [ ] L'UI est vérifiée sur les espaces concernés (bénévole / association / admin) pour les tickets frontend concernés.
+## 4. Fonctionnel & documentation
+<!-- Confirme la valeur livrée et la transmissibilité. -->
+- [ ] Les critères d'acceptation du ticket Jira sont remplis et validés.
+- [ ] Le comportement est vérifié en environnement de développement (UI vérifiée sur les espaces concernés : bénévole / association / admin, si frontend).
+- [ ] La documentation est mise à jour si nécessaire (`README`, `docs/`, OpenAPI/Swagger pour les endpoints touchés).
 
-## Documentation
-- [ ] Le README et/ou `docs/` sont mis à jour si le comportement ou l'usage change.
-- [ ] La documentation d'API (OpenAPI/Swagger) est à jour pour les endpoints touchés.
-
-## Process
+## 5. Clôture
+<!-- Assure la traçabilité et la règle de fusion. -->
 - [ ] La branche et les commits référencent la clé du ticket (ex. `VL-13`).
 - [ ] La PR est liée au ticket Jira et mergée via PR (aucun push direct sur `dev`/`main`).
-- [ ] Le ticket passe en « Terminé » uniquement après validation de tous les points ci-dessus.
+- [ ] Le ticket passe en « Terminé » uniquement après validation de tous les points applicables ci-dessus.

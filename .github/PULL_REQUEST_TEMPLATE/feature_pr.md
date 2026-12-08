@@ -1,34 +1,24 @@
 ## Ticket
-<!-- Clé du ticket Jira, ex. VL-13 -->
+<!-- Clé du ticket Jira (traçabilité). Ex. VL-13 -->
 Relates to VL-XX
 
 ## Objectif
-<!-- Résumé en 1-2 phrases -->
+<!-- En 1-2 phrases : quel problème / besoin cette PR adresse. -->
 
 ## Changements
+<!-- Liste concrète de ce qui a été modifié (périmètre de la revue). -->
 -
 -
 
 ## Vérifications
-<!-- Ne cochez que les points du composant concerné (backend ou frontend) et supprimez/complétez selon le besoin. -->
-### Backend (Java/Spring Boot)
-- [ ] `mvn verify` OK
-- [ ] Tests unitaires/intégration ajoutés / mis à jour et passants
-
-### Frontend (React/TypeScript)
-- [ ] `npm run lint` OK
-- [ ] `npm run build` OK
-- [ ] Tests ajoutés / mis à jour et passants
-- [ ] UI vérifiée sur les espaces concernés (bénévole / association / admin)
-
-### Général
-- [ ] Aucun secret committé (`.env` ignoré, seul `.env.example` fourni)
-- [ ] CI verte
+<!-- Preuves techniques exécutées pour CETTE PR. Cocher uniquement le périmètre touché. -->
+- [ ] **Backend (Spring Boot)** : `mvn verify` OK (tests inclus)
+- [ ] **Frontend (React/TS)** : `npm run lint`, `npm run build`, `npm run test` OK
+- [ ] **Frontend UI** : vérifié sur les espaces concernés (bénévole / association / admin)
+- [ ] **Infra/Docker** (si touché) : image build, `docker compose config` valide, service démarre
+- [ ] Aucun secret committé (`.env` ignoré, seul `.env.example` versionné) ; CI verte
 
 ## Definition of Done
-<!-- Voir docs/DEFINITION_OF_DONE.md -->
-- [ ] Code conforme aux conventions
-- [ ] Tests et CI verts
-- [ ] Critères d'acceptation ou de la tâche remplis
-- [ ] PR approuvée par au moins 1 personne et commentaires résolus
-- [ ] Documentation mise à jour si nécessaire
+<!-- Porte de sortie avant merge : revalidation globale (qualité, revue, doc, critères d'acceptation). Détail : docs/DEFINITION_OF_DONE.md -->
+- [ ] Critères d'acceptation du ticket remplis et validés
+- [ ] DoD vérifiée (points applicables) ; PR approuvée, commentaires résolus, doc à jour si besoin

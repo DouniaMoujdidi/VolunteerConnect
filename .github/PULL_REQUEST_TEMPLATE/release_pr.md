@@ -2,28 +2,21 @@
 <!-- Sprint / version concernée, ex. Sprint 3 -->
 Sprint :
 
-## Contenu de la livraison
-<!-- Résumé des fonctionnalités et correctifs inclus -->
+## Contenu
+<!-- Fonctionnalités / correctifs inclus + tickets Jira livrés. -->
 -
 -
 
 ## Validation globale
-### Tests
-- [ ] Tests backend (`mvn verify`) verts
-- [ ] Tests frontend (`npm run lint`, `npm run build`) verts
-
-### Qualité
-- [ ] Jenkins vert (dès sa mise en service)
-- [ ] Quality Gate SonarQube passé (dès la mise en service de SonarQube)
+<!-- Vérifications sur l'ensemble du périmètre livré (pas ticket par ticket). -->
+- [ ] Build/tests verts sur le périmètre livré (backend `mvn verify`, frontend `lint/build/test` selon le cas)
+- [ ] CI verte ; Jenkins et Quality Gate SonarQube verts (dès mise en service)
 - [ ] Aucun bug bloquant ou critique ouvert
-
-### Livraison
-- [ ] Toutes les PR de la période sont mergées dans `dev`
-- [ ] Version / tag de livraison préparé si nécessaire
-- [ ] Changelog ou notes de version à jour
+- [ ] Toutes les PR de la période sont mergées dans `dev` ; tickets livrés tracés dans Jira
+- [ ] Version/tag et notes de version/changelog mis à jour si nécessaire
 - [ ] Documentation mise à jour si nécessaire
 
 ## Definition of Done
-<!-- Voir docs/DEFINITION_OF_DONE.md -->
-- [ ] Le périmètre livré est validé sur l'environnement de développement
-- [ ] Les tickets livrés sont liés et tracés dans Jira
+<!-- Confirmation finale avant merge vers main. Détail : docs/DEFINITION_OF_DONE.md -->
+- [ ] Périmètre livré validé en environnement de développement
+- [ ] DoD vérifiée pour les éléments livrés
