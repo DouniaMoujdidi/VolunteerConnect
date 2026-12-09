@@ -1,79 +1,74 @@
-/**
- * Gestion centralisée des exceptions de l'API.
- * À enrichir avec les exceptions métier des futurs modules.
- */
 package ma.ensa.volunteerconnect.common.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ProblemDetail handleBadRequest(
-            IllegalArgumentException ex) {
+    @ExceptionHandler(DuplicateEmailException.class)
+    public ProblemDetail handleDuplicateEmail(DuplicateEmailException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        problem.setTitle("Adresse e-mail déjà utilisée");
+        return problem;
+    }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleBadRequest(IllegalArgumentException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
-                ex.getMessage() != null
-                        ? ex.getMessage()
-                        : "Requete invalide"
+                ex.getMessage() != null ? ex.getMessage() : "Requête invalide"
+        );
+        problem.setTitle("Requête invalide");
+        return problem;
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ProblemDetail handleBadCredentials(BadCredentialsException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                "Identifiants invalides"
+        );
+        problem.setTitle("Authentification échouée");
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.putIfAbsent(error.getField(), error.getDefaultMessage())
         );
 
-        problem.setTitle("Requete invalide");
-
+        String detail = errors.values().stream()
+                .findFirst()
+                .orElse("Les données de la requête sont invalides.");
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                detail
+        );
+        problem.setTitle("Erreur de validation");
+        problem.setProperty("errors", errors);
         return problem;
     }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpectedError(Exception ex) {
-
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "Une erreur interne est survenue"
+                "Une erreur interne est survenue."
         );
-
         problem.setTitle("Erreur interne");
-
         return problem;
     }
-
-    @ExceptionHandler(BadCredentialsException.class)
-    public ProblemDetail handleBadCredentials(
-            BadCredentialsException ex) {
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNAUTHORIZED,
-                "Identifiants invalides"
-        );
-
-        problem.setTitle("Authentification echouee");
-
-        return problem;
-    }
-
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidation(
-            MethodArgumentNotValidException ex) {
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "Les donnees de la requete sont invalides"
-        );
-
-        problem.setTitle("Erreur de validation");
-
-        return problem;
-    }
-
-
 }
