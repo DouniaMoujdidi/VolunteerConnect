@@ -58,7 +58,9 @@ public class AuthService {
         return new LoginResponse(
                 token,
                 "Bearer",
-                expirationSeconds
+                expirationSeconds,
+                user.getRole().name(),
+                user.getNom()
         );
     }
 }

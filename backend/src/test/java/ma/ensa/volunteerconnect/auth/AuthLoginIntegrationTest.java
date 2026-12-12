@@ -65,7 +65,26 @@ class AuthLoginIntegrationTest {
                         .content(json))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").isString())
-                .andExpect(jsonPath("$.tokenType").value("Bearer"));
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.role").value("BENEVOLE"))
+                .andExpect(jsonPath("$.nom").value("Utilisateur Test"));
+    }
+
+    @Test
+    void unknownEmailReturns401WithGenericMessage() throws Exception {
+
+        String json = """
+                {
+                    "email": "inconnu@example.com",
+                    "password": "Test123456!"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("Identifiants invalides"));
     }
 
     @Test
@@ -81,6 +100,7 @@ class AuthLoginIntegrationTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("Identifiants invalides"));
     }
 }

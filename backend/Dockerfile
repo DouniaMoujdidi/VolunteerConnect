@@ -7,14 +7,17 @@ WORKDIR /app
 # Copier la configuration Maven
 COPY pom.xml .
 
-# Télécharger les dépendances
-RUN mvn dependency:go-offline -B
-
 # Copier le code source Spring Boot
 COPY src ./src
 
-
-RUN mvn clean package -DskipTests -B
+# Compiler et empaqueter.
+# Le cache Maven et les tentatives multiples absorbent les téléchargements interrompus.
+RUN --mount=type=cache,target=/root/.m2 \
+    for attempt in 1 2 3 4 5; do \
+        if mvn -B clean package -DskipTests; then exit 0; fi; \
+        echo "Maven build failed (attempt $attempt), retrying..."; \
+        sleep 10; \
+    done; exit 1
 
 
 # ===== Étape 2 : Exécution =====

@@ -43,6 +43,28 @@ services:
         condition: service_healthy
 
     restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    image: volunteerconnect-frontend:local
+    container_name: volunteerconnect-frontend
+
+    ports:
+      - "127.0.0.1:3000:80"
+
+    depends_on:
+      - backend
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    restart: unless-stopped
+
   sonar-db:
     image: postgres:17
     container_name: volunteerconnect-sonar-db
