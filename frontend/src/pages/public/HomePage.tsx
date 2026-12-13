@@ -1,4 +1,12 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  getRole,
+  getUserName,
+  homePathForRole,
+  isAuthenticated,
+  logout,
+} from '@/services/auth'
 
 const spaces = [
   {
@@ -16,6 +24,17 @@ const spaces = [
 ]
 
 export function HomePage() {
+  const navigate = useNavigate()
+  const [authenticated, setAuthenticated] = useState(isAuthenticated())
+  const role = getRole()
+  const userName = getUserName()
+
+  function handleLogout() {
+    logout()
+    setAuthenticated(false)
+    navigate('/', { replace: true })
+  }
+
   return (
     <main
       data-testid="app-root"
@@ -34,12 +53,25 @@ export function HomePage() {
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Link to="/register" className="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-md shadow-blue-200 hover:bg-blue-700">
-          Créer un compte
-        </Link>
-        <Link to="/login" className="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50">
-          Se connecter
-        </Link>
+        {authenticated && role ? (
+          <>
+            <Link to={homePathForRole(role)} className="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-md shadow-blue-200 hover:bg-blue-700">
+              {userName ? `Mon espace, ${userName}` : 'Mon espace'}
+            </Link>
+            <button type="button" onClick={handleLogout} className="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50">
+              Se déconnecter
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/register" className="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-md shadow-blue-200 hover:bg-blue-700">
+              Créer un compte
+            </Link>
+            <Link to="/login" className="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50">
+              Se connecter
+            </Link>
+          </>
+        )}
       </div>
 
       <div className="grid w-full max-w-4xl gap-4 sm:grid-cols-3">
