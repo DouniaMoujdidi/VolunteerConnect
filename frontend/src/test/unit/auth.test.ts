@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import type { AxiosResponse } from 'axios'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api } from '@/services/api'
 import {
   clearSession,
   getLoginError,
@@ -6,7 +8,9 @@ import {
   getUserName,
   homePathForRole,
   isAuthenticated,
+  login,
   logout,
+  roleHomePath,
   saveSession,
   type LoginResponse,
 } from '@/services/auth'
@@ -21,6 +25,11 @@ const session: LoginResponse = {
 
 describe('service d’authentification', () => {
   beforeEach(() => {
+    sessionStorage.clear()
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
     sessionStorage.clear()
   })
 
@@ -56,12 +65,42 @@ describe('service d’authentification', () => {
     expect(homePathForRole('ADMIN')).toBe('/admin')
   })
 
+  it('renvoie la racine du rôle courant ou la page de connexion', () => {
+    expect(roleHomePath()).toBe('/login')
+
+    saveSession(session)
+
+    expect(roleHomePath()).toBe('/benevole')
+  })
+
+  it('connecte l’utilisateur et enregistre la session', async () => {
+    const post = vi
+      .spyOn(api, 'post')
+      .mockResolvedValue({ data: session } as AxiosResponse<LoginResponse>)
+
+    const result = await login({
+      email: 'benevole@example.com',
+      password: 'Test123456!',
+    })
+
+    expect(post).toHaveBeenCalledWith('/auth/login', {
+      email: 'benevole@example.com',
+      password: 'Test123456!',
+    })
+    expect(result).toEqual(session)
+    expect(isAuthenticated()).toBe(true)
+    expect(sessionStorage.getItem('accessToken')).toBe('un-token')
+  })
+
   it('renvoie un message générique pour des identifiants invalides', () => {
     expect(getLoginError({ isAxiosError: true, response: { status: 401 } })).toBe(
       'Identifiants invalides.',
     )
     expect(getLoginError({ isAxiosError: true })).toBe(
       'Impossible de contacter le serveur. Réessayez.',
+    )
+    expect(getLoginError(new Error('boom'))).toBe(
+      'Une erreur est survenue. Réessayez.',
     )
   })
 
