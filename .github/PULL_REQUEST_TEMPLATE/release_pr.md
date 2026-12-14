@@ -18,5 +18,4 @@ Sprint :
 
 ## Definition of Done
 <!-- Confirmation finale avant merge vers main. Détail : docs/DEFINITION_OF_DONE.md -->
-- [ ] Périmètre livré validé en environnement de développement
 - [ ] DoD vérifiée pour les éléments livrés
