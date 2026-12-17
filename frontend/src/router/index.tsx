@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { MissionCandidaturesPage } from '@/pages/association/MissionCandidaturesPage'
 import {
   AdminDashboardPage,
   AssociationDashboardPage,
@@ -30,6 +31,14 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute role="ASSOCIATION">
         <AssociationDashboardPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: '/association/candidatures',
+    element: (
+      <ProtectedRoute role="ASSOCIATION">
+        <MissionCandidaturesPage />
       </ProtectedRoute>
     ),
   },

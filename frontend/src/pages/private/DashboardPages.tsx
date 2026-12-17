@@ -1,8 +1,10 @@
+import { Link } from 'react-router-dom'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 
 type WorkspaceFeature = {
   title: string
   description: string
+  href?: string
 }
 
 type WorkspaceProps = {
@@ -22,11 +24,18 @@ function Workspace({ title, subtitle, features }: WorkspaceProps) {
           >
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-base font-semibold text-slate-900">{feature.title}</h2>
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-                Bientôt
-              </span>
+              {!feature.href && (
+                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                  Bientôt
+                </span>
+              )}
             </div>
             <p className="mt-2 text-sm text-slate-600">{feature.description}</p>
+            {feature.href && (
+              <Link to={feature.href} className="mt-3 inline-block text-sm font-semibold text-blue-700 underline">
+                Voir les candidatures
+              </Link>
+            )}
           </article>
         ))}
       </div>
@@ -65,7 +74,8 @@ export function AssociationDashboardPage() {
         },
         {
           title: 'Demandes de participation',
-          description: 'Traitez les candidatures reçues pour vos missions.',
+          description: 'Consultez les candidatures reçues pour vos missions.',
+          href: '/association/candidatures',
         },
       ]}
     />
