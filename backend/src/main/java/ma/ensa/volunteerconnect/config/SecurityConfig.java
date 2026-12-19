@@ -35,6 +35,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/register/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/categories").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/missions/*/candidatures", "/api/associations/me/missions").hasRole("ASSOCIATION")
                         .requestMatchers("/api/associations/**")
                         .hasAnyRole("ASSOCIATION", "ADMIN")
                         .requestMatchers("/api/benevoles/**").hasRole("BENEVOLE")
