@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import {
@@ -10,6 +11,14 @@ import { HomePage } from '@/pages/public/HomePage'
 import { LoginPage } from '@/pages/public/LoginPage'
 import { RegistrationChoicePage } from '@/pages/public/RegistrationChoicePage'
 import { VolunteerRegistrationPage } from '@/pages/public/VolunteerRegistrationPage'
+import type { Role } from '@/services/auth'
+
+// Déclaration unique des espaces protégés : ajouter un rôle = une seule entrée ici.
+const roleRoutes = [
+  { path: '/benevole', role: 'BENEVOLE', element: <BenevoleDashboardPage /> },
+  { path: '/association', role: 'ASSOCIATION', element: <AssociationDashboardPage /> },
+  { path: '/admin', role: 'ADMIN', element: <AdminDashboardPage /> },
+] satisfies { path: string; role: Role; element: ReactElement }[]
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
@@ -17,28 +26,9 @@ export const router = createBrowserRouter([
   { path: '/register/volunteer', element: <VolunteerRegistrationPage /> },
   { path: '/register/association', element: <AssociationRegistrationPage /> },
   { path: '/login', element: <LoginPage /> },
-  {
-    path: '/benevole',
-    element: (
-      <ProtectedRoute role="BENEVOLE">
-        <BenevoleDashboardPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: '/association',
-    element: (
-      <ProtectedRoute role="ASSOCIATION">
-        <AssociationDashboardPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: '/admin',
-    element: (
-      <ProtectedRoute role="ADMIN">
-        <AdminDashboardPage />
-      </ProtectedRoute>
-    ),
-  },
+  ...roleRoutes.map(({ path, role, element }) => ({
+    path,
+    // Chaque espace est rendu derrière la garde de rôle correspondante.
+    element: <ProtectedRoute role={role}>{element}</ProtectedRoute>,
+  })),
 ])
