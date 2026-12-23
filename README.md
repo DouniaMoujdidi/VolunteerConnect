@@ -309,6 +309,14 @@ DB_PASSWORD=change_me_local
 
 Adapter les valeurs selon la configuration de l'équipe.
 
+Avant la première migration Flyway V5, renseigner `ADMIN_EMAIL` et
+`ADMIN_PASSWORD_HASH` dans `infra/.env`. La migration crée le compte avec le rôle
+`ADMIN` et vérifie que le hash fourni est au format BCrypt. Générer ce hash avec
+`BCryptPasswordEncoder` (comme dans `PasswordConfig`) et choisir un e-mail qui
+n’est pas déjà utilisé par un autre compte. Ces valeurs sont nécessaires
+uniquement lors de la première application de V5; ne jamais mettre un mot de
+passe en clair dans une migration ou dans Git.
+
 **Important :** le fichier `.env` ne doit pas être poussé sur GitHub. Ajouter `infra/.env` au fichier `.gitignore`. Versionner uniquement `infra/.env.example`, sans véritables secrets.
 
 ### Démarrer PostgreSQL

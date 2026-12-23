@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import logo from "@/assets/volunteerconnect-logo.png";
 
 type RegistrationLayoutProps = {
   title: string;
@@ -27,11 +28,9 @@ export function RegistrationLayout({
         >
           {!compact && (
             <div className="mb-8 text-center">
-              <Link
-                to="/"
-                className={(wide ? "text-2xl" : "text-lg") + " font-extrabold tracking-tight text-slate-950"}
-              >
-                <span className="text-blue-600">Volunteer</span>Connect
+              <Link to="/" className="mx-auto mb-2 inline-block" aria-label="VolunteerConnect, accueil">
+                <img src={logo} alt="VolunteerConnect"
+                  className={(wide ? "w-72 sm:w-80" : "w-56 sm:w-64") + " h-auto object-contain mix-blend-multiply"} />
               </Link>
               <h1 className={(wide ? "text-3xl sm:text-4xl" : "text-3xl") + " font-extrabold tracking-tight text-slate-950"}>
                 {title}

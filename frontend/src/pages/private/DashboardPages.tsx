@@ -4,16 +4,16 @@ type WorkspaceFeature = {
   title: string
   description: string
 }
-
 type WorkspaceProps = {
+  space: 'benevole' | 'association'
   title: string
   subtitle: string
   features: WorkspaceFeature[]
 }
 
-function Workspace({ title, subtitle, features }: WorkspaceProps) {
+function Workspace({ space, title, subtitle, features }: WorkspaceProps) {
   return (
-    <DashboardLayout title={title} subtitle={subtitle}>
+    <DashboardLayout space={space} title={title} subtitle={subtitle}>
       <div className="grid gap-4 sm:grid-cols-2">
         {features.map((feature) => (
           <article
@@ -37,6 +37,7 @@ function Workspace({ title, subtitle, features }: WorkspaceProps) {
 export function BenevoleDashboardPage() {
   return (
     <Workspace
+      space="benevole"
       title="Espace bénévole"
       subtitle="Retrouvez vos missions et suivez vos candidatures."
       features={[
@@ -56,6 +57,7 @@ export function BenevoleDashboardPage() {
 export function AssociationDashboardPage() {
   return (
     <Workspace
+      space="association"
       title="Espace association"
       subtitle="Publiez vos missions et gérez les bénévoles qui postulent."
       features={[
@@ -66,25 +68,6 @@ export function AssociationDashboardPage() {
         {
           title: 'Demandes de participation',
           description: 'Traitez les candidatures reçues pour vos missions.',
-        },
-      ]}
-    />
-  )
-}
-
-export function AdminDashboardPage() {
-  return (
-    <Workspace
-      title="Espace administration"
-      subtitle="Supervisez les comptes et les activités de la plateforme."
-      features={[
-        {
-          title: 'Utilisateurs',
-          description: 'Gérez les comptes des bénévoles et des associations.',
-        },
-        {
-          title: 'Associations à valider',
-          description: 'Vérifiez et validez les demandes d’inscription.',
         },
       ]}
     />

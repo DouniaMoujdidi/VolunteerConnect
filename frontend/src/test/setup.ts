@@ -5,3 +5,9 @@ import { afterEach } from 'vitest'
 afterEach(() => {
   cleanup()
 })
+
+// Le DOM de test ne fournit pas toujours les méthodes natives de dialog.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+}

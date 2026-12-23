@@ -54,6 +54,13 @@ public class Association {
     @Column(nullable = false, length = 30)
     private StatutAssociation statut = StatutAssociation.EN_ATTENTE;
 
+    @Column(name = "motif_refus", length = 1000)
+    private String motifRefus;
+
+    public String getMotifRefus() {
+        return motifRefus;
+    }
+
     protected Association() {
     }
 
@@ -131,5 +138,28 @@ public class Association {
 
     public StatutAssociation getStatut() {
         return statut;
+    }
+
+    public void valider() {
+        changerStatut(StatutAssociation.VALIDEE);
+    }
+
+    public void refuser(String motif) {
+        if (motif == null || motif.isBlank() || motif.trim().length() > 1000) {
+            throw new IllegalArgumentException("Le motif de refus est obligatoire et limité à 1000 caractères.");
+        }
+        changerStatut(StatutAssociation.REFUSEE);
+        motifRefus = motif.trim();
+    }
+
+    public void refuser() {
+        changerStatut(StatutAssociation.REFUSEE);
+    }
+
+    private void changerStatut(StatutAssociation nouveauStatut) {
+        if (statut != StatutAssociation.EN_ATTENTE) {
+            throw new IllegalStateException("Cette demande d’association a déjà été traitée.");
+        }
+        statut = nouveauStatut;
     }
 }
