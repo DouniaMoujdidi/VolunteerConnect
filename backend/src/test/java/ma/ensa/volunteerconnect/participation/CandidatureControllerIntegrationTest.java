@@ -50,7 +50,7 @@ class CandidatureControllerIntegrationTest {
     }
 
     private org.springframework.test.web.servlet.ResultActions postuler(Long missionId, String jwt) throws Exception {
-        var request = post("/api/benevoles/missions/{id}/candidatures", missionId);
+        var request = post("/api/missions/{id}/candidatures", missionId);
         if (jwt != null) {
             request = request.header("Authorization", "Bearer " + jwt);
         }
@@ -64,8 +64,10 @@ class CandidatureControllerIntegrationTest {
         postuler(m.getId(), token)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.statut").value("EN_ATTENTE"))
+                .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.missionId").value(m.getId()))
-                .andExpect(jsonPath("$.benevoleId").value(benevole.getId()));
+                .andExpect(jsonPath("$.benevoleId").doesNotExist())
+                .andExpect(jsonPath("$.dateCreation").doesNotExist());
     }
 
     @Test
@@ -77,10 +79,10 @@ class CandidatureControllerIntegrationTest {
     }
 
     @Test
-    void missionPasseeRenvoie400() throws Exception {
+    void missionPasseeRenvoie409() throws Exception {
         Mission m = mission(OffsetDateTime.now().minusDays(2), 5);
 
-        postuler(m.getId(), token).andExpect(status().isBadRequest());
+        postuler(m.getId(), token).andExpect(status().isConflict());
     }
 
     @Test

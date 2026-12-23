@@ -19,9 +19,7 @@ describe('bouton Postuler (intégration)', () => {
       data: {
         id: 1,
         missionId: 7,
-        benevoleId: 3,
         statut: 'EN_ATTENTE',
-        dateCreation: '2026-12-19T10:00:00Z',
       },
     } as AxiosResponse)
 
@@ -34,7 +32,7 @@ describe('bouton Postuler (intégration)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
 
     expect(await screen.findByText('Demande en attente')).toBeInTheDocument()
-    expect(post).toHaveBeenCalledWith('/benevoles/missions/7/candidatures')
+    expect(post).toHaveBeenCalledWith('/missions/7/candidatures')
   })
 
   it('n’envoie rien si on annule la confirmation', () => {

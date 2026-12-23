@@ -73,7 +73,6 @@ class CandidatureServiceTest {
 
         assertThat(response.statut()).isEqualTo("EN_ATTENTE");
         assertThat(response.missionId()).isEqualTo(10L);
-        assertThat(response.benevoleId()).isEqualTo(1L);
     }
 
     @Test
@@ -98,8 +97,8 @@ class CandidatureServiceTest {
         mission(OffsetDateTime.now().minusDays(1), 5, StatutMission.PUBLIEE);
 
         assertThatThrownBy(() -> service.envoyerCandidature(EMAIL, 10L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("passée");
+                .isInstanceOf(BusinessConflictException.class)
+                .hasMessageContaining("plus possible");
         verify(inscriptionRepository, never()).saveAndFlush(any());
     }
 
@@ -122,7 +121,7 @@ class CandidatureServiceTest {
 
         assertThatThrownBy(() -> service.envoyerCandidature(EMAIL, 10L))
                 .isInstanceOf(BusinessConflictException.class)
-                .hasMessageContaining("complète");
+                .hasMessageContaining("places");
         verify(inscriptionRepository, never()).saveAndFlush(any());
     }
 

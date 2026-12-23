@@ -2,23 +2,17 @@ package ma.ensa.volunteerconnect.participation.dto;
 
 import ma.ensa.volunteerconnect.participation.entity.Inscription;
 
-import java.time.OffsetDateTime;
-
-/** Contrat de réponse : { id, missionId, benevoleId, statut, dateCreation }. */
+/** Contrat OpenAPI (CandidatureCreationResponse) : { id, missionId, statut }. */
 public record CandidatureResponse(
         Long id,
         Long missionId,
-        Long benevoleId,
-        String statut,
-        OffsetDateTime dateCreation
+        String statut
 ) {
     public static CandidatureResponse from(Inscription inscription) {
         return new CandidatureResponse(
                 inscription.getId(),
                 inscription.getMission().getId(),
-                inscription.getUtilisateur().getId(),
-                inscription.getStatut().name(),
-                inscription.getDateInscription()
+                inscription.getStatut().name()
         );
     }
 }

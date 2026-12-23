@@ -3,17 +3,15 @@ import { api } from '@/services/api'
 
 export type StatutCandidature = 'EN_ATTENTE' | 'ACCEPTEE' | 'REFUSEE' | 'ANNULEE'
 
-/** Contrat : POST /api/benevoles/missions/{missionId}/candidatures -> 201 */
+/** Contrat : POST /api/missions/{missionId}/candidatures -> 201 */
 export type Candidature = {
   id: number
   missionId: number
-  benevoleId: number
   statut: StatutCandidature
-  dateCreation: string
 }
 
 export async function envoyerCandidature(missionId: number) {
-  const { data } = await api.post<Candidature>(`/benevoles/missions/${missionId}/candidatures`)
+  const { data } = await api.post<Candidature>(`/missions/${missionId}/candidatures`)
   return data
 }
 

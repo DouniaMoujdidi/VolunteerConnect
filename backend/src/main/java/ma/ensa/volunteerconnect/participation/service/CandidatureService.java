@@ -46,21 +46,21 @@ public class CandidatureService {
 
         Mission mission = missionRepository.findById(missionId)
                 .filter(m -> m.getStatut() == StatutMission.PUBLIEE)
-                .orElseThrow(() -> new ResourceNotFoundException("Mission introuvable."));
+                .orElseThrow(() -> new ResourceNotFoundException("La mission demandée est introuvable."));
 
         if (!mission.getDateDebut().isAfter(OffsetDateTime.now())) {
-            throw new IllegalArgumentException("Cette mission est déjà passée.");
+            throw new BusinessConflictException("Il n'est plus possible de candidater à cette mission.");
         }
 
         if (inscriptionRepository.existsByUtilisateurIdAndMissionId(benevole.getId(), missionId)) {
-            throw new BusinessConflictException("Vous avez déjà envoyé une demande pour cette mission.");
+            throw new BusinessConflictException("Vous avez déjà candidaté à cette mission.");
         }
 
         // Une demande EN_ATTENTE ne consomme pas de place : on ne compte que les ACCEPTEE.
         long placesPrises = inscriptionRepository
                 .countByMissionIdAndStatut(missionId, StatutInscription.ACCEPTEE);
         if (placesPrises >= mission.getCapacite()) {
-            throw new BusinessConflictException("Mission complète.");
+            throw new BusinessConflictException("Cette mission ne dispose plus de places disponibles.");
         }
 
         try {
@@ -69,7 +69,7 @@ public class CandidatureService {
             return CandidatureResponse.from(saved);
         } catch (DataIntegrityViolationException e) {
             // Filet de sécurité : deux clics simultanés -> contrainte unique en base.
-            throw new BusinessConflictException("Vous avez déjà envoyé une demande pour cette mission.");
+            throw new BusinessConflictException("Vous avez déjà candidaté à cette mission.");
         }
     }
 }
