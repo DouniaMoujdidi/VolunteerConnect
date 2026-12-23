@@ -288,82 +288,64 @@ L'objectif est de maintenir une branche `dev` intégrable et une branche `main` 
 *Agile Scrum · Jira · GitHub · Spring Boot · React · PostgreSQL · Docker · Jenkins*
 
 
-## PostgreSQL avec Docker Compose
+## Démarrer la recette locale avec Docker Compose
 
-PostgreSQL est utilisé comme base de données du projet. Docker Compose permet à chaque membre de l'équipe de disposer du même environnement de développement.
+Démarrer Docker Desktop, puis ouvrir PowerShell à la racine du dépôt.
 
-### Prérequis
+### Préparer l’environnement
 
-- Docker Desktop installé et démarré.
-- Docker Compose disponible.
-
-### Configuration
-
-Créer un fichier `.env` dans le dossier `infra/` contenant les variables suivantes :
-
-```env
-DB_NAME=volunteerconnect
-DB_USER=volunteer_user
-DB_PASSWORD=change_me_local
+```powershell
+if (-not (Test-Path infra/.env)) { Copy-Item infra/.env.example infra/.env }
 ```
 
-Adapter les valeurs selon la configuration de l'équipe.
+Renseigner les variables suivantes dans `infra/.env`.
 
-**Important :** le fichier `.env` ne doit pas être poussé sur GitHub. Ajouter `infra/.env` au fichier `.gitignore`. Versionner uniquement `infra/.env.example`, sans véritables secrets.
+| Variable | Valeur attendue |
+|---|---|
+| `POSTGRES_DB` | Nom de la base, par exemple `volunteerconnect_db`. |
+| `POSTGRES_USER` | Utilisateur PostgreSQL, par exemple `volunteer_user`. |
+| `POSTGRES_PASSWORD` | Mot de passe choisi pour la base locale. |
+| `JWT_SECRET` | Clé aléatoire d’au moins 32 octets, encodée en Base64. |
 
-### Démarrer PostgreSQL
+Générer la clé en PowerShell, puis copier le résultat comme valeur de `JWT_SECRET` dans `infra/.env`.
 
-Depuis le dossier `infra/` :
-
-```bash
-docker compose up -d
+```powershell
+$jwtBytes = New-Object byte[] 32
+$jwtRandom = [Security.Cryptography.RandomNumberGenerator]::Create()
+$jwtRandom.GetBytes($jwtBytes)
+$jwtRandom.Dispose()
+[Convert]::ToBase64String($jwtBytes)
 ```
 
-Ou depuis la racine du projet :
+Git ignore le fichier `infra/.env`. Les variables GitHub et SonarQube servent aux services de CI et de qualité.
 
-```bash
-docker compose --env-file infra/.env -f infra/compose.yaml up -d
+### Construire et démarrer l’application
+
+```powershell
+docker compose --env-file infra/.env -f infra/compose.yaml up -d --build postgres backend frontend
+docker compose --env-file infra/.env -f infra/compose.yaml ps postgres backend frontend
 ```
 
-### Vérifier le démarrage
+Attendre que le backend termine de démarrer. Les logs montrent les migrations Flyway et le démarrage de Spring Boot.
 
-```bash
-docker compose ps
+```powershell
+docker compose --env-file infra/.env -f infra/compose.yaml logs --tail 80 backend
 ```
 
-Consulter les logs :
+### Vérifier le frontend, l’API et PostgreSQL
 
-```bash
-docker compose logs postgres
+1. Ouvrir [le formulaire d’inscription d’une association](http://localhost:3000/register/association).
+2. Ouvrir la liste **Domaine d’action**. Elle doit proposer des choix comme **Éducation**, **Santé** et **Sport**.
+3. Si la liste ne charge pas, ouvrir [la réponse de l’API via le frontend](http://localhost:3000/api/auth/categories) et consulter les logs du backend.
+
+Le navigateur appelle l’API sur le même port que le frontend. Nginx transmet la requête à Spring Boot, qui lit les catégories initialisées par Flyway dans PostgreSQL.
+
+Pour se connecter à PostgreSQL depuis DBeaver ou IntelliJ, utiliser `localhost:5432` et les valeurs `POSTGRES_DB`, `POSTGRES_USER` et `POSTGRES_PASSWORD` de `infra/.env`.
+
+### Arrêter l’application
+
+```powershell
+docker compose --env-file infra/.env -f infra/compose.yaml stop frontend backend postgres
 ```
 
-### Connexion à la base de données
-
-Paramètres de connexion dans DBeaver ou IntelliJ :
-
-| Paramètre | Valeur                  |
-| --------- | ----------------------- |
-| Host      | `localhost`             |
-| Port      | `5432`                  |
-| Database  | Valeur de `DB_NAME`     |
-| Username  | Valeur de `DB_USER`     |
-| Password  | Valeur de `DB_PASSWORD` |
-
-Tester la connexion depuis le client PostgreSQL choisi.
-
-### Arrêter PostgreSQL
-
-Pour arrêter le conteneur en conservant les données :
-
-```bash
-docker compose down
-```
-
-Pour supprimer également le volume et les données :
-
-```bash
-docker compose down -v
-```
-
-**Attention :** `down -v` supprime définitivement les données stockées dans le volume Docker.
-
+Cette commande conserve la base et ses données.
