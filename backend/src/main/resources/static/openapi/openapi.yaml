@@ -1,0 +1,985 @@
+openapi: 3.0.3
+
+info:
+  title: VolunteerConnect API
+  version: 1.0.0
+  description: |
+    Contrat OpenAPI des fonctionnalités du Sprint 2 de VolunteerConnect.
+
+    VolunteerConnect est une plateforme permettant de mettre en relation
+    les associations et les bénévoles.
+
+    Le contrat est défini selon une approche Contract-First.
+
+servers:
+  - url: http://localhost:8080
+    description: Environnement de développement local
+
+tags:
+  - name: Administration
+    description: Gestion administrative des associations.
+
+  - name: Missions
+    description: Création et consultation des missions de bénévolat.
+
+  - name: Candidatures
+    description: Création et consultation des candidatures.
+
+security:
+  - bearerAuth: []
+
+paths:
+
+  # ============================================================
+  # ADMINISTRATION - VL-37
+  # ============================================================
+
+  /api/admin/associations:
+    get:
+      tags:
+        - Administration
+      operationId: getAdminAssociations
+      summary: Consulter les associations
+      description: |
+        Accessible uniquement au rôle ADMIN.
+
+        Permet de consulter les associations et de les filtrer
+        éventuellement selon leur statut.
+
+      parameters:
+        - name: statut
+          in: query
+          required: false
+          description: Filtrer les associations selon leur statut.
+          schema:
+            $ref: '#/components/schemas/AssociationStatut'
+          example: EN_ATTENTE
+
+      responses:
+        '200':
+          description: Liste des associations récupérée avec succès.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssociationAdminResponse'
+              examples:
+                associations:
+                  summary: Liste des associations en attente
+                  value:
+                    - id: 1
+                      nom: Solidarité Maroc
+                      descriptionCourte: Association d'aide sociale.
+                      statut: EN_ATTENTE
+
+                    - id: 2
+                      nom: Green Future
+                      descriptionCourte: Association environnementale.
+                      statut: EN_ATTENTE
+
+                listeVide:
+                  summary: Aucune association trouvée
+                  value: []
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+  /api/admin/associations/{associationId}/statut:
+    patch:
+      tags:
+        - Administration
+      operationId: updateAssociationStatut
+      summary: Valider ou refuser une association
+      description: |
+        Accessible uniquement au rôle ADMIN.
+
+        Permet de valider ou de refuser une association.
+
+        Les statuts autorisés dans la requête sont VALIDEE et REFUSEE.
+
+      parameters:
+        - name: associationId
+          in: path
+          required: true
+          description: Identifiant de l'association.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 1
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssociationStatutUpdateRequest'
+            examples:
+              validation:
+                summary: Valider une association
+                value:
+                  statut: VALIDEE
+
+              refus:
+                summary: Refuser une association
+                value:
+                  statut: REFUSEE
+
+      responses:
+        '200':
+          description: Statut de l'association modifié avec succès.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssociationAdminResponse'
+              examples:
+                associationValidee:
+                  value:
+                    id: 1
+                    nom: Solidarité Maroc
+                    descriptionCourte: Association d'aide sociale.
+                    statut: VALIDEE
+
+                associationRefusee:
+                  value:
+                    id: 1
+                    nom: Solidarité Maroc
+                    descriptionCourte: Association d'aide sociale.
+                    statut: REFUSEE
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+  # ============================================================
+  # MISSIONS - VL-22 / VL-25
+  # ============================================================
+
+  /api/missions:
+
+    post:
+      tags:
+        - Missions
+      operationId: createMission
+      summary: Créer une mission
+      description: |
+        Accessible uniquement au rôle ASSOCIATION.
+
+        L'association doit être validée par un administrateur.
+
+        L'association propriétaire est déduite du compte connecté.
+
+        Règles métier :
+        - La capacité doit être supérieure ou égale à 1.
+        - La catégorie doit correspondre à une catégorie existante.
+        - La date de fin doit être strictement postérieure à la date de début.
+        - Les dates contiennent un décalage horaire.
+        - La durée est calculée automatiquement en minutes.
+        - Le nombre initial de places restantes est égal à la capacité.
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissionCreateRequest'
+            example:
+              titre: Nettoyage de la plage
+              description: Collecte des déchets sur la plage de Mehdia.
+              categorieId: 1
+              dateDebut: '2027-01-15T09:00:00+01:00'
+              dateFin: '2027-01-15T12:00:00+01:00'
+              lieu: Plage de Mehdia, Kénitra
+              capacite: 20
+
+      responses:
+        '201':
+          description: Mission créée avec succès.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionResponse'
+              example:
+                id: 12
+                titre: Nettoyage de la plage
+                description: Collecte des déchets sur la plage de Mehdia.
+                categorieId: 1
+                dateDebut: '2027-01-15T09:00:00+01:00'
+                dateFin: '2027-01-15T12:00:00+01:00'
+                lieu: Plage de Mehdia, Kénitra
+                capacite: 20
+                dureeMinutes: 180
+                placesRestantes: 20
+                association:
+                  id: 2
+                  nom: Green Future
+                  descriptionCourte: Association environnementale.
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+    get:
+      tags:
+        - Missions
+      operationId: getMissions
+      summary: Consulter le catalogue des missions
+      description: |
+        Accessible à tous, sans authentification.
+
+        Retourne uniquement les missions publiées.
+
+        Si aucune mission n'est disponible, retourne une liste vide.
+
+      security: []
+
+      responses:
+        '200':
+          description: Catalogue des missions récupéré avec succès.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MissionResponse'
+              examples:
+                missions:
+                  summary: Liste des missions publiées
+                  value:
+                    - id: 12
+                      titre: Nettoyage de la plage
+                      description: Collecte des déchets sur la plage de Mehdia.
+                      categorieId: 1
+                      dateDebut: '2027-01-15T09:00:00+01:00'
+                      dateFin: '2027-01-15T12:00:00+01:00'
+                      lieu: Plage de Mehdia, Kénitra
+                      capacite: 20
+                      dureeMinutes: 180
+                      placesRestantes: 15
+                      association:
+                        id: 2
+                        nom: Green Future
+                        descriptionCourte: Association environnementale.
+
+                listeVide:
+                  summary: Aucune mission disponible
+                  value: []
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+  # ============================================================
+  # DETAILS D'UNE MISSION - VL-26
+  # ============================================================
+
+  /api/missions/{missionId}:
+    get:
+      tags:
+        - Missions
+      operationId: getMissionById
+      summary: Consulter les détails d'une mission
+      description: |
+        Accessible à tous, sans authentification.
+
+        Seules les missions publiées sont accessibles.
+
+        Une mission inexistante ou non publiée retourne une erreur 404.
+
+      security: []
+
+      parameters:
+        - $ref: '#/components/parameters/MissionId'
+
+      responses:
+        '200':
+          description: Détails de la mission récupérés avec succès.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionResponse'
+              example:
+                id: 12
+                titre: Nettoyage de la plage
+                description: Collecte des déchets sur la plage de Mehdia.
+                categorieId: 1
+                dateDebut: '2027-01-15T09:00:00+01:00'
+                dateFin: '2027-01-15T12:00:00+01:00'
+                lieu: Plage de Mehdia, Kénitra
+                capacite: 20
+                dureeMinutes: 180
+                placesRestantes: 15
+                association:
+                  id: 2
+                  nom: Green Future
+                  descriptionCourte: Association environnementale.
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+  # ============================================================
+  # CANDIDATURES - VL-30 / VL-53
+  # ============================================================
+
+  /api/missions/{missionId}/candidatures:
+
+    post:
+      tags:
+        - Candidatures
+      operationId: createCandidature
+      summary: Candidater à une mission
+      description: |
+        Accessible uniquement au rôle BENEVOLE.
+
+        Le bénévole est identifié à partir du compte connecté.
+
+        Aucun corps de requête n'est nécessaire.
+
+        Règles métier :
+        - La mission doit exister et être publiée.
+        - Le bénévole ne doit pas avoir déjà candidaté à cette mission.
+        - La mission ne doit pas être passée.
+        - La mission doit disposer de places restantes.
+        - Le statut initial de la candidature est EN_ATTENTE.
+        - Une candidature en attente ne réserve pas de place.
+        - Seules les candidatures ACCEPTEE réduisent les places restantes.
+
+        L'acceptation et le refus des candidatures seront traités
+        dans le Sprint 3.
+
+      parameters:
+        - $ref: '#/components/parameters/MissionId'
+
+      responses:
+        '201':
+          description: Candidature créée avec succès.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CandidatureCreationResponse'
+              example:
+                id: 35
+                missionId: 12
+                statut: EN_ATTENTE
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+        '409':
+          $ref: '#/components/responses/CandidatureConflict'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+    get:
+      tags:
+        - Candidatures
+      operationId: getMissionCandidatures
+      summary: Consulter les candidatures d'une mission
+      description: |
+        Accessible uniquement au rôle ASSOCIATION.
+
+        L'association connectée doit être propriétaire de la mission.
+
+        Permet de consulter les candidatures reçues et de les filtrer
+        éventuellement selon leur statut.
+
+        Si aucune candidature ne correspond, retourne une liste vide.
+
+      parameters:
+        - $ref: '#/components/parameters/MissionId'
+
+        - name: statut
+          in: query
+          required: false
+          description: Filtrer les candidatures selon leur statut.
+          schema:
+            $ref: '#/components/schemas/CandidatureStatut'
+          example: ACCEPTEE
+
+      responses:
+        '200':
+          description: Liste des candidatures récupérée avec succès.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CandidatureAssociationResponse'
+              examples:
+                candidatures:
+                  summary: Liste des candidatures reçues
+                  value:
+                    - id: 35
+                      missionId: 12
+                      statut: EN_ATTENTE
+                      benevole:
+                        id: 8
+                        nom: Sara Amrani
+                        email: sara@example.com
+
+                listeVide:
+                  summary: Aucune candidature trouvée
+                  value: []
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+# ==============================================================
+# COMPOSANTS REUTILISABLES
+# ==============================================================
+
+components:
+
+  # ============================================================
+  # SECURITE
+  # ============================================================
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Jeton JWT obtenu après authentification.
+
+
+  # ============================================================
+  # PARAMETRES
+  # ============================================================
+
+  parameters:
+
+    MissionId:
+      name: missionId
+      in: path
+      required: true
+      description: Identifiant de la mission.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 12
+
+
+  # ============================================================
+  # SCHEMAS
+  # ============================================================
+
+  schemas:
+
+    # ----------------------------------------------------------
+    # STATUTS
+    # ----------------------------------------------------------
+
+    AssociationStatut:
+      type: string
+      enum:
+        - EN_ATTENTE
+        - VALIDEE
+        - REFUSEE
+      example: EN_ATTENTE
+
+
+    CandidatureStatut:
+      type: string
+      enum:
+        - EN_ATTENTE
+        - ACCEPTEE
+        - REFUSEE
+        - ANNULEE
+      example: EN_ATTENTE
+
+
+    # ----------------------------------------------------------
+    # ASSOCIATIONS
+    # ----------------------------------------------------------
+
+    AssociationPublicResponse:
+      type: object
+      required:
+        - id
+        - nom
+        - descriptionCourte
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 2
+
+        nom:
+          type: string
+          example: Green Future
+
+        descriptionCourte:
+          type: string
+          example: Association environnementale.
+
+
+    AssociationAdminResponse:
+      allOf:
+        - $ref: '#/components/schemas/AssociationPublicResponse'
+
+        - type: object
+          required:
+            - statut
+          properties:
+            statut:
+              $ref: '#/components/schemas/AssociationStatut'
+
+
+    AssociationStatutUpdateRequest:
+      type: object
+      required:
+        - statut
+      properties:
+        statut:
+          type: string
+          enum:
+            - VALIDEE
+            - REFUSEE
+          example: VALIDEE
+
+
+    # ----------------------------------------------------------
+    # MISSIONS
+    # ----------------------------------------------------------
+
+    MissionCreateRequest:
+      type: object
+      required:
+        - titre
+        - description
+        - categorieId
+        - dateDebut
+        - dateFin
+        - lieu
+        - capacite
+
+      properties:
+        titre:
+          type: string
+          minLength: 1
+          description: Titre de la mission.
+          example: Nettoyage de la plage
+
+        description:
+          type: string
+          minLength: 1
+          description: Description détaillée de la mission.
+          example: Collecte des déchets sur la plage de Mehdia.
+
+        categorieId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Identifiant d'une catégorie existante.
+          example: 1
+
+        dateDebut:
+          type: string
+          format: date-time
+          description: |
+            Date et heure de début de la mission avec décalage horaire.
+          example: '2027-01-15T09:00:00+01:00'
+
+        dateFin:
+          type: string
+          format: date-time
+          description: |
+            Date et heure de fin de la mission avec décalage horaire.
+            Doit être strictement postérieure à dateDebut.
+          example: '2027-01-15T12:00:00+01:00'
+
+        lieu:
+          type: string
+          minLength: 1
+          description: Lieu de réalisation de la mission.
+          example: Plage de Mehdia, Kénitra
+
+        capacite:
+          type: integer
+          minimum: 1
+          description: Nombre maximal de bénévoles acceptés.
+          example: 20
+
+
+    MissionResponse:
+      allOf:
+        - $ref: '#/components/schemas/MissionCreateRequest'
+
+        - type: object
+          required:
+            - id
+            - dureeMinutes
+            - placesRestantes
+            - association
+
+          properties:
+            id:
+              type: integer
+              format: int64
+              minimum: 1
+              example: 12
+
+            dureeMinutes:
+              type: integer
+              minimum: 1
+              description: |
+                Durée calculée automatiquement en minutes
+                à partir de dateDebut et dateFin.
+              example: 180
+
+            placesRestantes:
+              type: integer
+              minimum: 0
+              description: |
+                Capacité de la mission moins le nombre
+                de candidatures au statut ACCEPTEE.
+
+                Les candidatures EN_ATTENTE ne réservent pas de place.
+              example: 15
+
+            association:
+              $ref: '#/components/schemas/AssociationPublicResponse'
+
+
+    # ----------------------------------------------------------
+    # BENEVOLES
+    # ----------------------------------------------------------
+
+    BenevoleResponse:
+      type: object
+      required:
+        - id
+        - nom
+        - email
+
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 8
+
+        nom:
+          type: string
+          example: Sara Amrani
+
+        email:
+          type: string
+          format: email
+          example: sara@example.com
+
+
+    # ----------------------------------------------------------
+    # CANDIDATURES
+    # ----------------------------------------------------------
+
+    CandidatureResponse:
+      type: object
+      required:
+        - id
+        - missionId
+        - statut
+
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 35
+
+        missionId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 12
+
+        statut:
+          $ref: '#/components/schemas/CandidatureStatut'
+
+
+    CandidatureCreationResponse:
+      allOf:
+        - $ref: '#/components/schemas/CandidatureResponse'
+
+        - type: object
+          properties:
+            statut:
+              type: string
+              enum:
+                - EN_ATTENTE
+              example: EN_ATTENTE
+
+
+    CandidatureAssociationResponse:
+      allOf:
+        - $ref: '#/components/schemas/CandidatureResponse'
+
+        - type: object
+          required:
+            - benevole
+
+          properties:
+            benevole:
+              $ref: '#/components/schemas/BenevoleResponse'
+
+
+    # ----------------------------------------------------------
+    # FORMAT DES ERREURS
+    # ----------------------------------------------------------
+
+    ProblemDetail:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - detail
+
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          example: about:blank
+
+        title:
+          type: string
+          example: Requête invalide
+
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+          example: 400
+
+        detail:
+          type: string
+          example: Les données fournies sont invalides.
+
+        instance:
+          type: string
+          format: uri-reference
+          example: /api/missions
+
+        errors:
+          type: object
+          description: Erreurs de validation associées aux champs.
+          additionalProperties:
+            type: string
+          example:
+            titre: Le titre est obligatoire.
+            capacite: La capacité doit être supérieure ou égale à 1.
+
+      additionalProperties: true
+
+
+  # ============================================================
+  # REPONSES D'ERREUR REUTILISABLES
+  # ============================================================
+
+  responses:
+
+    BadRequest:
+      description: Requête invalide ou données non conformes.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+          examples:
+            requeteInvalide:
+              summary: Paramètre ou règle métier invalide
+              value:
+                type: about:blank
+                title: Requête invalide
+                status: 400
+                detail: Les données fournies sont invalides.
+
+            erreurValidation:
+              summary: Erreur de validation des champs
+              value:
+                type: about:blank
+                title: Erreur de validation
+                status: 400
+                detail: Le titre est obligatoire.
+                instance: /api/missions
+                errors:
+                  titre: Le titre est obligatoire.
+                  capacite: La capacité doit être supérieure ou égale à 1.
+
+
+    Unauthorized:
+      description: Authentification absente ou invalide.
+      headers:
+        WWW-Authenticate:
+          description: Informations relatives à l'authentification Bearer.
+          schema:
+            type: string
+          example: Bearer
+
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+          example:
+            type: about:blank
+            title: Authentification requise
+            status: 401
+            detail: Le jeton JWT est manquant, invalide ou expiré.
+
+
+    Forbidden:
+      description: |
+        Accès interdit.
+
+        Le rôle de l'utilisateur est insuffisant,
+        l'association n'est pas validée ou l'association
+        n'est pas propriétaire de la mission.
+
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+          example:
+            type: about:blank
+            title: Accès interdit
+            status: 403
+            detail: Vous ne disposez pas des autorisations nécessaires.
+
+
+    NotFound:
+      description: Ressource inexistante ou non accessible.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+          examples:
+            missionIntrouvable:
+              summary: Mission inexistante ou non publiée
+              value:
+                type: about:blank
+                title: Ressource introuvable
+                status: 404
+                detail: La mission demandée est introuvable.
+
+            associationIntrouvable:
+              summary: Association inexistante
+              value:
+                type: about:blank
+                title: Ressource introuvable
+                status: 404
+                detail: L'association demandée est introuvable.
+
+
+    CandidatureConflict:
+      description: Conflit empêchant la création de la candidature.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+          examples:
+            candidatureExistante:
+              summary: Le bénévole a déjà candidaté
+              value:
+                type: about:blank
+                title: Conflit
+                status: 409
+                detail: Vous avez déjà candidaté à cette mission.
+
+            missionComplete:
+              summary: Aucune place restante
+              value:
+                type: about:blank
+                title: Conflit
+                status: 409
+                detail: Cette mission ne dispose plus de places disponibles.
+
+            missionPassee:
+              summary: Mission passée
+              value:
+                type: about:blank
+                title: Conflit
+                status: 409
+                detail: Il n'est plus possible de candidater à cette mission.
+
+
+    InternalServerError:
+      description: Erreur interne du serveur.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+          example:
+            type: about:blank
+            title: Erreur interne
+            status: 500
+            detail: Une erreur interne est survenue.

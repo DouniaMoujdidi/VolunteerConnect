@@ -12,6 +12,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import ma.ensa.volunteerconnect.common.security.CustomAuthenticationEntryPoint;
+import ma.ensa.volunteerconnect.common.security.CustomAccessDeniedHandler;
 
 import java.util.Arrays;
 import java.util.List;
@@ -22,27 +24,58 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            CorsConfigurationSource corsConfigurationSource) throws Exception {
+            CorsConfigurationSource corsConfigurationSource,
+            CustomAuthenticationEntryPoint authenticationEntryPoint,
+            CustomAccessDeniedHandler accessDeniedHandler
+    ) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
+                )
+
                 .authorizeHttpRequests(auth -> auth
+                        // Health check
                         .requestMatchers("/health", "/actuator/health").permitAll()
+                        // Documentation Swagger et OpenAPI
+                        .requestMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/openapi/**"
+                        ).permitAll()
+                        // Authentification et inscription
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/categories").permitAll()
+                        // Consultation publique des missions
+                        .requestMatchers(HttpMethod.GET, "/api/missions").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/missions/{missionId}").permitAll()
+
+                        // Gestion des missions et des candidatures
+                        .requestMatchers(HttpMethod.POST, "/api/missions").hasRole("ASSOCIATION")
+                        .requestMatchers(HttpMethod.POST, "/api/missions/{missionId}/candidatures").hasRole("BENEVOLE")
+                        .requestMatchers(HttpMethod.GET, "/api/missions/{missionId}/candidatures").hasRole("ASSOCIATION")
+                        // Accès par rôle
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/associations/**")
                         .hasAnyRole("ASSOCIATION", "ADMIN")
                         .requestMatchers("/api/benevoles/**").hasRole("BENEVOLE")
+                        // Protection par défaut
                         .anyRequest().authenticated()
                 )
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
-                        jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
-                ))
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(jwtAuthenticationConverter())
+                        )
+                )
                 .build();
     }
 
@@ -59,7 +92,7 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(allowedOrigins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setExposedHeaders(List.of("Location"));
 
