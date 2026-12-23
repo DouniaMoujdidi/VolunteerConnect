@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import logo from '@/assets/volunteerconnect-logo.png'
 
 type AccountType = 'volunteer' | 'association'
 
@@ -30,8 +31,8 @@ export function RegistrationChoicePage() {
   return (
     <main className="account-choice-page">
       <section className="account-choice-panel">
-        <div className="account-choice-brand" aria-label="VolunteerConnect">
-          <span>Volunteer</span>Connect
+        <div className="account-choice-brand">
+          <img src={logo} alt="VolunteerConnect" className="mx-auto h-auto w-64 max-w-full object-contain mix-blend-multiply sm:w-72" />
         </div>
         <h1>Créer un compte</h1>
         <p className="account-choice-subtitle">
