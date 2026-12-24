@@ -56,7 +56,6 @@ public class SecurityConfig {
                         // Consultation publique des missions
                         .requestMatchers(HttpMethod.GET, "/api/missions").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/missions/{missionId}").permitAll()
-
                         // Gestion des missions et des candidatures
                         .requestMatchers(HttpMethod.POST, "/api/missions").hasRole("ASSOCIATION")
                         .requestMatchers(HttpMethod.POST, "/api/missions/{missionId}/candidatures").hasRole("BENEVOLE")

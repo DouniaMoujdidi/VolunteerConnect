@@ -53,6 +53,9 @@ export function HomePage() {
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
+        <Link to="/missions" className="rounded-xl border border-blue-200 bg-white px-6 py-3 font-bold text-blue-700 shadow-sm hover:border-blue-400 hover:bg-blue-50">
+          Découvrir les missions
+        </Link>
         {authenticated && role ? (
           <>
             <Link to={homePathForRole(role)} className="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-md shadow-blue-200 hover:bg-blue-700">
