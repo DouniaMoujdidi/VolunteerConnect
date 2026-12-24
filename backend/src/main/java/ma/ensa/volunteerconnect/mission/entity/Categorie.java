@@ -19,6 +19,11 @@ public class Categorie {
     protected Categorie() {
     }
 
+    public Categorie(String nom, String description) {
+        this.nom = nom;
+        this.description = description;
+    }
+
     public Long getId() {
         return id;
     }
